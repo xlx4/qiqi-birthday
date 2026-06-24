@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>五层告白生日信封 · V3</title>
+  <style>
+    :root{
+      --mainBg:url('assets/background.jpg');
+      --layer1Bg:url('assets/background.jpg');
+      --layer2Bg:url('assets/background.jpg');
+      --layer3Bg:url('assets/background.jpg');
+      --layer4Bg:url('assets/background.jpg');
+      --layer5Bg:url('assets/background.jpg');
+      --pink:#ff62ab;
+      --pink2:#ff9ec9;
+      --gold:#ffd36e;
+      --blue:#97eeff;
+      --ink:#38142b;
+      --paper:#fff8f1;
+      --shadow:0 24px 60px rgba(0,0,0,.35);
+      --radius:30px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0}
+    body{
+      overflow:hidden;
+      color:#fff;
+      font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      background:
+        linear-gradient(rgba(9,6,18,.48), rgba(18,7,29,.72)),
+        radial-gradient(circle at 18% 12%, rgba(255,120,180,.2), transparent 30%),
+        radial-gradient(circle at 88% 22%, rgba(135,225,255,.14), transparent 28%),
+        var(--mainBg) center/cover fixed no-repeat;
+    }
+    body::before{
+      content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background:
+        linear-gradient(120deg, rgba(255,255,255,.055), transparent 18%, transparent 82%, rgba(255,255,255,.04)),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 40px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 40px);
+      opacity:.46; mix-blend-mode:screen;
+    }
+    canvas{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1}
+    .blur-bg{position:fixed; inset:-8%; z-index:0; pointer-events:none; background:linear-gradient(rgba(12,5,20,.32), rgba(12,5,20,.32)), var(--mainBg) center/cover no-repeat; filter:blur(24px) saturate(1.08); transform:scale(1.06); opacity:.35}
+    .sparkle{position:fixed; width:44vmax; height:44vmax; border-radius:50%; filter:blur(78px); z-index:0; pointer-events:none; opacity:.16; animation:glow 8s ease-in-out infinite}
+    .s1{left:-18vmax; top:-16vmax; background:#ff5ca9}.s2{right:-18vmax; bottom:-18vmax; background:#8ce8ff; animation-delay:-3s}
+    @keyframes glow{50%{transform:scale(1.15); opacity:.09}}
+
+    .app{position:relative; width:100vw; height:100vh; z-index:2; isolation:isolate}
+    .topbar{position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:22; display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(18px); box-shadow:0 12px 30px rgba(0,0,0,.2); opacity:0; pointer-events:none; transition:.45s}
+    .topbar.show{opacity:1; pointer-events:auto}
+    .dot{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.28); transition:.3s}.dot.on{background:var(--pink); box-shadow:0 0 14px rgba(255,98,171,.85)}
+    .layer-label{font-size:12px; letter-spacing:.18em; opacity:.82; white-space:nowrap; margin-left:6px}
+    .music-btn{position:fixed; right:16px; top:16px; z-index:30; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.12); backdrop-filter:blur(18px); color:#fff; cursor:pointer; font-size:18px}
+
+    .opening{position:absolute; inset:0; display:grid; place-items:center; z-index:12; transition:1s cubic-bezier(.2,.9,.15,1)}
+    .opening.hide{opacity:0; transform:scale(.92) translateY(80px); pointer-events:none}
+    .open-hint{position:absolute; top:clamp(22px, 6vh, 54px); left:50%; transform:translateX(-50%); font-size:14px; letter-spacing:.16em; opacity:.84; animation:pulse 1.9s infinite; white-space:nowrap}
+    @keyframes pulse{50%{opacity:.36; transform:translateX(-50%) translateY(2px)}}
+
+    .mega-envelope{position:relative; width:min(88vw,560px); height:min(60vw,360px); min-height:280px; perspective:1400px; cursor:pointer; filter:drop-shadow(0 36px 60px rgba(0,0,0,.42))}
+    .env-depth{position:absolute; inset:0; border-radius:32px; background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); box-shadow:0 18px 40px rgba(0,0,0,.12)}
+    .env-depth.d4{transform:translateY(-28px) scale(.88); opacity:.22}.env-depth.d3{transform:translateY(-21px) scale(.91); opacity:.28}.env-depth.d2{transform:translateY(-14px) scale(.94); opacity:.36}.env-depth.d1{transform:translateY(-7px) scale(.97); opacity:.48}
+    .env-back{position:absolute; inset:0; border-radius:32px; overflow:hidden; background:linear-gradient(135deg, rgba(255,247,205,.98), rgba(255,206,228,.98) 62%, rgba(255,146,196,.98)), var(--mainBg) center/cover no-repeat}
+    .env-back::before{content:"ROMANCE EDITION"; position:absolute; left:50%; top:24px; transform:translateX(-50%); font-size:12px; letter-spacing:.34em; color:rgba(103,36,77,.4); font-weight:900}
+    .env-front{position:absolute; inset:0; z-index:5; border-radius:32px; clip-path:polygon(0 44%,50% 79%,100% 44%,100% 100%,0 100%); background:linear-gradient(135deg,#f3b26c,#ffe2a6 48%,#ff9ac7)}
+    .env-flap{position:absolute; inset:0; z-index:6; border-radius:32px; clip-path:polygon(0 0,50% 58%,100% 0); background:linear-gradient(135deg,#fff2bc,#ffcf91 52%,#ff8fbf); transform-origin:top; transition:1.08s cubic-bezier(.2,.86,.1,1)}
+    .env-letter{position:absolute; left:8%; right:8%; top:19%; height:78%; z-index:2; border-radius:24px; overflow:hidden; background:linear-gradient(180deg,#fffaf4,#fff1f8); color:var(--ink); padding:28px 24px; transform:translateY(68px) scale(.92); opacity:.2; transition:1.08s cubic-bezier(.2,.86,.1,1)}
+    .env-letter::before{content:""; position:absolute; inset:10px; border:1.5px dashed rgba(126,58,96,.16); border-radius:18px}.env-letter h1{position:relative; margin:2px 0 12px; color:#d43f86; font-size:clamp(28px, 6.3vw, 46px); line-height:1.04}.env-letter p{position:relative; margin:0; white-space:pre-wrap; line-height:1.78; font-size:15px}
+    .seal{position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); z-index:9; width:84px; height:84px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 32% 28%, #fff3a9, #ff4ea0 56%, #981a62); font-size:38px; box-shadow:0 14px 24px rgba(88,0,50,.32); transition:.58s}
+    .mega-envelope.open .env-flap{transform:rotateX(180deg); z-index:1}.mega-envelope.open .seal{transform:translate(-50%,-50%) scale(0) rotate(160deg); opacity:0}.mega-envelope.open .env-letter{transform:translateY(-155px) scale(1); opacity:1; z-index:8}
+
+    .layer{position:absolute; inset:0; display:none; place-items:center; padding:70px 18px 86px; opacity:0; transform:translateY(28px) scale(.98)}
+    .layer.active{display:grid; animation:layerIn .82s cubic-bezier(.2,.86,.2,1) forwards}.layer.leaving{animation:layerOut .5s ease forwards}
+    @keyframes layerIn{to{opacity:1; transform:translateY(0) scale(1)}}@keyframes layerOut{to{opacity:0; transform:translateY(-28px) scale(.98)}}
+    .panel{position:relative; width:min(1180px,94vw); height:min(760px,80vh); overflow:hidden; border-radius:var(--radius); background:linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.06)); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(18px); box-shadow:var(--shadow)}
+    .panel-bg{position:absolute; inset:0; background:linear-gradient(rgba(18,7,29,.18), rgba(18,7,29,.18)), var(--currentLayerBg) center/cover no-repeat; opacity:.42; filter:saturate(1.08) blur(.2px)}
+    .panel-vignette{position:absolute; inset:0; background:radial-gradient(circle at 50% 45%, transparent 26%, rgba(10,6,18,.22) 72%, rgba(10,6,18,.44)); pointer-events:none}
+    .layer-title{position:absolute; z-index:10; left:28px; top:24px; font-size:13px; letter-spacing:.24em; font-weight:900; opacity:.84}
+    .next{position:absolute; z-index:30; right:24px; bottom:22px; border:0; border-radius:999px; padding:12px 18px; font-weight:900; color:#35152e; cursor:pointer; background:linear-gradient(135deg, #fff1b0, #ff9dcb); box-shadow:0 12px 24px rgba(0,0,0,.24)}
+    .next:hover{transform:translateY(-2px)}.next:disabled{opacity:.45; cursor:not-allowed; transform:none}
+
+    /* LAYER 1: fixed creative photo constellation */
+    #layer1{--currentLayerBg:var(--layer1Bg)}
+    .scrap-stage{position:absolute; inset:0; overflow:hidden; perspective:1200px}
+    .timeline-rail{position:absolute; left:50%; top:53%; width:76%; height:2px; transform:translate(-50%,-50%) rotate(-7deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.36),transparent); opacity:0; animation:railIn 1.35s 1s ease forwards}
+    .timeline-rail::before,.timeline-rail::after{content:""; position:absolute; top:-5px; width:12px; height:12px; border-radius:50%; background:linear-gradient(135deg,#fff0a8,#ff84bf)}
+    .timeline-rail::before{left:8%}.timeline-rail::after{right:8%}
+    @keyframes railIn{to{opacity:1}}
+    .orbit-ring{position:absolute; left:50%; top:53%; width:min(610px,76vw); height:min(430px,54vh); transform:translate(-50%,-50%) rotate(-7deg); border:1px dashed rgba(255,255,255,.18); border-radius:50%; opacity:0; animation:railIn 1.2s 1.15s ease forwards}
+    .photo-piece{
+      position:absolute; left:50%; top:50%; width:var(--w); height:var(--h);
+      padding:var(--pad); border-radius:var(--r); opacity:0; overflow:hidden;
+      background:var(--frame); border:1px solid rgba(255,255,255,.46); box-shadow:0 28px 62px rgba(0,0,0,.35);
+      transform:translate(var(--startX), var(--startY)) scale(var(--startScale)) rotate(var(--startRot));
+      animation:pieceJourney var(--dur) cubic-bezier(.18,.82,.16,1) forwards;
+      animation-delay:var(--delay);
+      will-change:transform,opacity,filter;
+    }
+    .photo-piece .image{
+      width:100%; height:calc(100% - var(--capH)); border-radius:calc(var(--r) - 8px);
+      background-image:
+        linear-gradient(135deg, hsla(var(--hue),92%,70%,.12), hsla(var(--hue2),92%,72%,.08)),
+        var(--photo),
+        var(--layer1Bg);
+      background-size:cover, cover, cover;
+      background-position:center, center, center;
+      position:relative; overflow:hidden;
+    }
+    .photo-piece .image::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.14))}
+    .photo-piece .caption{height:var(--capH); display:grid; place-items:center; color:#81506a; font-size:11px; font-weight:900; letter-spacing:.08em; white-space:nowrap}
+    .photo-piece.polaroid{--frame:linear-gradient(180deg,#fff,#fff8f5)}
+    .photo-piece.ticket{--frame:linear-gradient(180deg,#fff9fb,#fff1f8); border-radius:20px}
+    .photo-piece.ticket::before,.photo-piece.ticket::after{content:""; position:absolute; top:50%; width:18px; height:18px; margin-top:-9px; border-radius:50%; background:rgba(30,10,35,.22); z-index:3}.photo-piece.ticket::before{left:-9px}.photo-piece.ticket::after{right:-9px}
+    .photo-piece.film{--frame:linear-gradient(180deg,#1c1321,#120b16); border-color:rgba(255,255,255,.14)}
+    .photo-piece.film .caption{color:#d7c4ce}
+    .photo-piece.film::before{content:""; position:absolute; left:7px; right:7px; top:7px; bottom:7px; border-radius:inherit; background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.12) 12px 14px,transparent 14px 28px); opacity:.28; pointer-events:none; z-index:2}
+    .photo-piece.memo{--frame:linear-gradient(180deg,#fffdf7,#fff0f6)}
+    .photo-piece.memo .tape{position:absolute; top:-6px; left:calc(50% - 20px); width:40px; height:16px; background:rgba(255,244,170,.72); transform:rotate(var(--tapeRot)); z-index:4; border-radius:3px; box-shadow:0 6px 10px rgba(0,0,0,.08)}
+    .photo-piece.hero{
+      z-index:12; border-radius:26px; box-shadow:0 36px 76px rgba(0,0,0,.42), 0 0 38px rgba(255,98,171,.24);
+    }
+    @keyframes pieceJourney{
+      0%{opacity:0; filter:blur(6px); transform:translate(var(--startX), var(--startY)) scale(var(--startScale)) rotate(var(--startRot))}
+      12%{opacity:1; filter:blur(0)}
+      32%{transform:translate(var(--midX), var(--midY)) scale(calc(var(--startScale)*.68)) rotate(calc(var(--rot)*.4))}
+      64%{transform:translate(calc(var(--x) - 18px), calc(var(--y) - 26px)) scale(1.07) rotate(calc(var(--rot)*1.08))}
+      100%{opacity:1; transform:translate(var(--x), var(--y)) scale(1) rotate(var(--rot))}
+    }
+    .heart-outline{position:absolute; left:50%; top:53%; width:min(620px,76vw); height:min(455px,55vh); transform:translate(-50%,-50%); pointer-events:none; opacity:0; filter:drop-shadow(0 0 16px rgba(255,98,171,.34)); animation:outlineIn 1.1s 5.2s ease forwards}
+    .heart-outline svg{width:100%; height:100%}.heart-outline path{fill:none; stroke:rgba(255,225,238,.55); stroke-width:2; stroke-dasharray:10 10}
+    @keyframes outlineIn{to{opacity:1}}
+    .hero-note{position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); z-index:18; text-align:center; pointer-events:none; opacity:0; font-family:"STXingkai","KaiTi","FZShuTi","Segoe Script",cursive; font-size:clamp(34px, 7vw, 82px); line-height:1.12; color:#fff9fc; text-shadow:0 0 12px rgba(255,255,255,.18), 0 0 34px rgba(255,90,165,.48), 0 10px 26px rgba(0,0,0,.32); min-width:min(90vw,860px)}
+    .hero-note.show{opacity:1}.hero-note::after{content:""; display:inline-block; width:2px; height:1em; margin-left:4px; vertical-align:-.12em; background:#fff7fb; animation:caret .7s steps(1) infinite}@keyframes caret{50%{opacity:0}}
+    .scrap-label{position:absolute; left:50%; bottom:54px; transform:translateX(-50%); z-index:14; border-radius:999px; padding:10px 18px; color:#fff; font-size:12px; letter-spacing:.14em; font-weight:900; background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(14px); opacity:0; transition:.45s}.scrap-label.show{opacity:1}
+
+    /* LAYER 2: creative QQ group blessing */
+    #layer2{--currentLayerBg:var(--layer2Bg)}
+    .qq-group{position:absolute; inset:0; padding:64px 28px 76px; display:block}
+    .group-cover,.group-chat{position:relative; border-radius:30px; overflow:hidden; border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 42px rgba(0,0,0,.18)}
+    .group-cover{display:none}
+    .group-cover{background:linear-gradient(rgba(18,7,29,.28), rgba(18,7,29,.5)), var(--layer2Bg) center/cover no-repeat; display:grid; place-items:center; text-align:center; padding:26px}
+    .group-cover::before{content:""; position:absolute; inset:22px; border:1px solid rgba(255,255,255,.2); border-radius:24px}
+    .group-cover h2{position:relative; margin:0; font-size:clamp(34px,5.2vw,66px); line-height:1.18; text-shadow:0 0 28px rgba(255,98,171,.45), 0 14px 28px rgba(0,0,0,.28)}
+    .group-cover p{position:relative; margin:16px 0 0; opacity:.82; letter-spacing:.12em; font-weight:900}
+    .group-chat{height:100%; width:100%; background:linear-gradient(180deg,rgba(247,250,255,.92),rgba(255,242,249,.9)); color:#35152e; padding:0; display:grid; grid-template-rows:68px 1fr}
+    .group-head{height:68px; display:flex; align-items:center; gap:12px; border-bottom:1px solid rgba(180,90,135,.16); padding:0 20px; background:linear-gradient(135deg,rgba(255,98,171,.86),rgba(130,220,255,.72)); color:#fff; box-shadow:0 8px 20px rgba(0,0,0,.1); position:relative; z-index:2}
+    .group-icon{width:38px; height:38px; border-radius:14px; background:linear-gradient(135deg,#ff95c9,#8ee6ff); display:grid; place-items:center; color:#fff; font-size:20px; box-shadow:0 10px 18px rgba(0,0,0,.16)}
+    .group-name{font-weight:1000; color:#fff}.group-online{font-size:11px; opacity:.82; margin-top:2px}
+    .blessing-chat-list{position:relative; overflow:auto; padding:24px 22px 26px; background:
+      radial-gradient(circle at 12% 12%,rgba(255,98,171,.08),transparent 24%),
+      radial-gradient(circle at 86% 22%,rgba(130,220,255,.10),transparent 26%);
+    }
+    .bless-msg{display:grid; grid-template-columns:38px minmax(0,1fr); gap:10px; align-items:end; margin:0 0 14px; opacity:0; transform:translateY(16px); animation:msgIn .55s ease forwards}
+    .bless-msg.right{grid-template-columns:minmax(0,1fr) 38px}.bless-msg.right .avatar{grid-column:2}.bless-msg.right .bubble{grid-column:1; justify-self:end; background:linear-gradient(135deg,#ff9ccd,#ffe5f1); border-radius:18px 18px 4px 18px}.bless-msg.right .from{text-align:right}
+    .avatar{width:38px; height:38px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(135deg,var(--c1),var(--c2)); color:#fff; font-size:20px; box-shadow:0 10px 16px rgba(0,0,0,.14)}
+    .from{font-size:11px; font-weight:900; color:#c5367e; opacity:.72; margin:0 0 4px}
+    .bubble{max-width:min(620px, 78%); display:inline-block; padding:12px 15px; background:#fff; border-radius:20px 20px 20px 5px; box-shadow:0 12px 22px rgba(0,0,0,.08); line-height:1.62; font-size:14px; font-weight:850}
+    @keyframes msgIn{to{opacity:1; transform:translateY(0)}}
+
+    /* LAYER 3 */
+    #layer3{--currentLayerBg:var(--layer3Bg)}
+    .anniversary-wrap{position:absolute; inset:0; padding:78px 34px 88px; display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:center}
+    .anniv-poster,.cake-card{position:relative; min-height:0; height:100%; border-radius:30px; overflow:hidden; border:1px solid rgba(255,255,255,.16); box-shadow:0 16px 34px rgba(0,0,0,.18)}
+    .anniv-poster{background:linear-gradient(rgba(18,7,29,.24), rgba(18,7,29,.38)), var(--layer3Bg) center/cover no-repeat; display:grid; place-items:center; text-align:center}
+    .anniv-poster::before{content:""; position:absolute; inset:24px; border:1.5px solid rgba(255,255,255,.22); border-radius:24px}
+    .anniv-card{position:relative; z-index:2; padding:18px 20px; border-radius:24px; background:rgba(255,255,255,.10); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.16); min-width:min(84%, 540px)}
+    .anniv-days{font-size:clamp(92px,15vw,196px); font-weight:1000; line-height:.88; letter-spacing:-.08em; text-shadow:0 0 26px rgba(255,90,165,.34), 0 18px 40px rgba(0,0,0,.3)}
+    .anniv-title{margin-top:14px; font-size:clamp(18px, 3vw, 34px); letter-spacing:.16em; font-weight:900}.anniv-text{margin-top:16px; line-height:1.85; opacity:.86; font-size:14px}.anniv-tag{display:inline-flex; gap:8px; align-items:center; border-radius:999px; padding:8px 14px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.16); font-size:12px; letter-spacing:.14em; font-weight:900}
+    .cake-card{background:linear-gradient(180deg, rgba(255,248,252,.96), rgba(255,240,248,.92)); color:#4a1733; display:grid; place-items:center; padding:24px}
+    .cake-card h2{margin:0 0 6px; color:#c6357e}.cake-tip{font-size:13px; opacity:.72; margin-bottom:10px}.cake-svg{width:min(92%, 360px); cursor:pointer; filter:drop-shadow(0 16px 18px rgba(151,54,98,.22))}.cake-progress{width:min(82%,320px); height:10px; border-radius:999px; background:#f3dce7; margin-top:8px; overflow:hidden}.cake-bar{height:100%; width:100%; border-radius:inherit; background:linear-gradient(90deg,#ff65a5,#ffd36e); transform-origin:left; transition:.32s}.cake-status{min-height:28px; margin-top:10px; font-weight:900; color:#c5367e}
+    .cake-wish-pop{position:absolute; left:50%; top:50%; z-index:12; max-width:min(440px,82vw); padding:14px 18px; border-radius:22px; background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(255,238,248,.92)); color:#4a1733; font-weight:1000; line-height:1.65; text-align:center; box-shadow:0 20px 44px rgba(0,0,0,.18),0 0 28px rgba(255,98,171,.22); transform:translate(-50%,-50%) scale(.6); opacity:0; animation:cakeWish 1.85s ease forwards}
+    .cake-wish-pop::before{content:"专属祝福"; position:absolute; left:50%; top:-18px; transform:translateX(-50%); font-size:10px; letter-spacing:.12em; color:#fff; padding:4px 9px; border-radius:999px; background:rgba(255,98,171,.82)}
+    @keyframes cakeWish{0%{opacity:0; transform:translate(-50%,-50%) scale(.6) rotate(-3deg)}18%{opacity:1; transform:translate(-50%,-56%) scale(1.05) rotate(1deg)}74%{opacity:1; transform:translate(-50%,-64%) scale(1)}100%{opacity:0; transform:translate(-50%,-86%) scale(.92)}}
+
+    /* LAYER 4: DIY chat barrage with QQ bubbles */
+    #layer4{--currentLayerBg:var(--layer4Bg)}
+    .chat-stage{position:absolute; inset:0; overflow:hidden; padding:74px 24px 84px; display:grid; grid-template-columns:1fr; align-items:end}
+    .chat-phone{position:relative; width:min(760px, 92vw); height:100%; margin:0 auto; border-radius:34px; background:rgba(245,248,255,.78); color:#2d1b2a; border:1px solid rgba(255,255,255,.26); box-shadow:0 28px 64px rgba(0,0,0,.24); overflow:hidden; backdrop-filter:blur(12px)}
+    .chat-phone::before{content:""; position:absolute; top:0; left:0; right:0; height:52px; display:grid; place-items:center; color:#fff; font-size:12px; letter-spacing:.16em; font-weight:900; background:linear-gradient(135deg,rgba(255,98,171,.74),rgba(140,230,255,.58)); z-index:2}
+    .chat-stream{position:absolute; left:0; right:0; top:52px; bottom:0; padding:16px 16px 22px; overflow:hidden}
+    .replay-msg{display:grid; grid-template-columns:42px minmax(0,1fr); gap:10px; margin:0 0 12px; align-items:end; opacity:0; transform:translateX(-80px) scale(.9); animation:replayLeft .62s cubic-bezier(.2,.86,.18,1) forwards}
+    .replay-msg.me{grid-template-columns:minmax(0,1fr) 42px; transform:translateX(80px) scale(.9); animation-name:replayRight}
+    .replay-msg.me .replay-avatar{grid-column:2}.replay-msg.me .replay-body{grid-column:1; justify-self:end}.replay-msg.me .replay-name{text-align:right}.replay-msg.me .replay-bubble{background:linear-gradient(135deg,#9eeeff,#d7fbff); border-radius:18px 18px 4px 18px}
+    .replay-avatar{width:42px; height:42px; border-radius:15px; display:grid; place-items:center; font-size:22px; color:#fff; background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 10px 16px rgba(0,0,0,.15)}
+    .replay-name{font-size:11px; font-weight:900; color:#c5367e; opacity:.66; margin:0 0 4px}
+    .replay-bubble{max-width:min(460px, 70vw); display:inline-block; padding:10px 13px; background:#fff; border-radius:18px 18px 18px 4px; box-shadow:0 10px 18px rgba(0,0,0,.08); font-weight:850; line-height:1.58; font-size:14px}
+    .replay-emote{width:92px; height:92px; border-radius:24px; display:grid; place-items:center; background:#fff; box-shadow:0 12px 20px rgba(0,0,0,.1); font-size:48px; overflow:hidden}.replay-emote img{width:100%; height:100%; object-fit:cover}
+    @keyframes replayLeft{to{opacity:1; transform:translateX(0) scale(1)}}@keyframes replayRight{to{opacity:1; transform:translateX(0) scale(1)}}
+    .floating-comment{position:absolute; z-index:5; left:100%; top:var(--top); padding:7px 13px; border-radius:999px; color:#fff; font-weight:900; white-space:nowrap; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(10px); animation:floatComment var(--speed) linear forwards; text-shadow:0 2px 8px rgba(0,0,0,.25)}
+    @keyframes floatComment{to{transform:translateX(calc(-100vw - 120%))}}
+
+    /* LAYER 5 */
+    #layer5{--currentLayerBg:var(--layer5Bg)}
+    .letter-final{position:relative; width:min(920px, 92vw); height:min(700px, 80vh); border-radius:34px; overflow:auto; background:linear-gradient(180deg, rgba(255,250,246,.98), rgba(255,240,248,.96)); color:#3d172f; border:1px solid rgba(255,255,255,.72); box-shadow:var(--shadow); padding:clamp(22px,5vw,58px)}
+    .letter-final::before{content:""; position:absolute; inset:16px; border:1px dashed rgba(183,67,124,.22); border-radius:26px; pointer-events:none}.letter-bg{position:absolute; inset:0; background:var(--layer5Bg) center/cover no-repeat; opacity:.08; pointer-events:none}.wax1,.wax2{position:absolute; width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff2ad, #ff5da5 56%, #9f1d65); opacity:.9; filter:drop-shadow(0 8px 10px rgba(0,0,0,.15))}.wax1{left:-10px; top:-10px}.wax2{right:-10px; bottom:-10px}
+    .letter-final h2{position:relative; margin:0 0 22px; font-family:"STXingkai","KaiTi","Segoe Script",cursive; font-size:clamp(36px, 6vw, 72px); color:#c72f7a; text-align:center}.letter-text{position:relative; white-space:pre-wrap; line-height:2.02; font-size:clamp(15px,2.6vw,19px); letter-spacing:.02em}.letter-sign{position:relative; margin-top:26px; text-align:right; color:#c72f7a; font-weight:900}
+
+
+    /* V4 final letter redesign */
+    .letter-final{
+      display:grid;
+      grid-template-columns:220px 1fr;
+      padding:0;
+      background:
+        linear-gradient(135deg,rgba(255,250,246,.98),rgba(255,240,248,.96));
+      overflow:hidden;
+    }
+    .letter-final::after{
+      content:"LOVE LETTER";
+      position:absolute;
+      right:28px;
+      bottom:18px;
+      color:rgba(199,47,122,.06);
+      font-size:72px;
+      line-height:.8;
+      font-weight:1000;
+      letter-spacing:.08em;
+      pointer-events:none;
+    }
+    .letter-bg{
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.74) 36%,rgba(255,247,252,.96)),
+        var(--layer5Bg) center/cover no-repeat;
+      opacity:.42;
+      pointer-events:none;
+    }
+    .letter-side{
+      position:relative;
+      z-index:2;
+      min-height:100%;
+      padding:34px 22px;
+      color:#fff;
+      background:
+        linear-gradient(180deg,rgba(199,47,122,.74),rgba(92,40,96,.76)),
+        var(--layer5Bg) center/cover no-repeat;
+      border-right:1px solid rgba(255,255,255,.32);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      overflow:hidden;
+    }
+    .letter-side::before{
+      content:"";
+      position:absolute;
+      inset:18px;
+      border:1px solid rgba(255,255,255,.26);
+      border-radius:24px;
+      pointer-events:none;
+    }
+    .side-num{
+      position:relative;
+      font-size:76px;
+      line-height:.9;
+      font-weight:1000;
+      letter-spacing:-.08em;
+      text-shadow:0 12px 26px rgba(0,0,0,.28);
+    }
+    .side-label{
+      position:relative;
+      font-size:12px;
+      letter-spacing:.24em;
+      line-height:1.8;
+      font-weight:900;
+      opacity:.9;
+      writing-mode:vertical-rl;
+      align-self:flex-end;
+    }
+    .letter-main{
+      position:relative;
+      z-index:2;
+      overflow:auto;
+      padding:clamp(28px,5vw,58px);
+    }
+    .letter-kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:14px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:rgba(199,47,122,.10);
+      color:#c72f7a;
+      font-size:11px;
+      letter-spacing:.18em;
+      font-weight:1000;
+      border:1px solid rgba(199,47,122,.13);
+    }
+    .letter-kicker::before{
+      content:"";
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#ff62ab,#ffd36e);
+      box-shadow:0 0 12px rgba(255,98,171,.7);
+    }
+    .letter-main h2{
+      margin:0 0 18px;
+      text-align:left;
+      display:inline-block;
+      padding-right:24px;
+      border-bottom:8px solid rgba(255,98,171,.16);
+    }
+    .letter-text{
+      background:rgba(255,255,255,.54);
+      border:1px solid rgba(199,47,122,.13);
+      border-radius:24px;
+      padding:22px 24px;
+      box-shadow:0 18px 36px rgba(100,40,80,.08);
+    }
+    .letter-sign{
+      padding-right:8px;
+      font-size:18px;
+    }
+
+
+    /* V5: remove template-like labels and soften typography */
+    body{
+      font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      font-weight:400;
+      letter-spacing:0;
+    }
+    .topbar{
+      padding:7px 12px;
+      gap:7px;
+      background:rgba(255,255,255,.085);
+      border-color:rgba(255,255,255,.13);
+      box-shadow:0 10px 24px rgba(0,0,0,.14);
+    }
+    .dot{
+      width:7px;
+      height:7px;
+      opacity:.78;
+    }
+    .layer-label{
+      display:none;
+    }
+    .layer-title{
+      display:none;
+    }
+    .open-hint{
+      font-size:13px;
+      letter-spacing:.06em;
+      font-weight:400;
+      opacity:.72;
+      text-shadow:0 8px 22px rgba(0,0,0,.24);
+    }
+    .env-back::before{
+      content:"";
+    }
+    .env-letter h1,
+    .group-cover h2,
+    .anniv-title,
+    .cake-card h2,
+    .letter-main h2,
+    .letter-final h2{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+      font-weight:600;
+      letter-spacing:.02em;
+    }
+    .env-letter p,
+    .bubble,
+    .replay-bubble,
+    .letter-text,
+    .cake-tip,
+    .anniv-text{
+      font-weight:400;
+      letter-spacing:.01em;
+    }
+    .scrap-label{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      letter-spacing:.08em;
+      font-weight:500;
+      opacity:.72;
+      background:rgba(255,255,255,.09);
+      border-color:rgba(255,255,255,.12);
+    }
+    .scrap-label::before{
+      content:"";
+    }
+    .scrap-label::after{
+      content:"";
+    }
+    .photo-piece .caption{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-size:10px;
+      font-weight:500;
+      letter-spacing:.02em;
+      color:rgba(105,68,88,.72);
+    }
+    .group-head{
+      background:linear-gradient(135deg,rgba(255,98,171,.62),rgba(130,220,255,.44));
+      box-shadow:0 8px 20px rgba(0,0,0,.08);
+    }
+    .group-name{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-weight:600;
+      letter-spacing:.03em;
+    }
+    .group-online{
+      font-weight:400;
+      letter-spacing:.02em;
+      opacity:.72;
+    }
+    .from,
+    .replay-name{
+      font-weight:500;
+      letter-spacing:.02em;
+      opacity:.58;
+    }
+    .bubble{
+      font-size:14px;
+      color:#3f2538;
+    }
+    .cake-status{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-weight:600;
+      letter-spacing:.02em;
+    }
+    .cake-wish-pop{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-weight:500;
+      letter-spacing:.02em;
+    }
+    .cake-wish-pop::before{
+      content:"";
+      display:none;
+    }
+    .chat-phone::before{
+      content:"";
+      height:0;
+      display:none;
+    }
+    .chat-stream{
+      top:0;
+      padding-top:22px;
+    }
+    .replay-bubble{
+      font-size:14px;
+      color:#382638;
+      font-weight:400;
+    }
+    .floating-comment{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-weight:500;
+      letter-spacing:.02em;
+      opacity:.82;
+      background:rgba(255,255,255,.105);
+      border-color:rgba(255,255,255,.12);
+    }
+    .letter-kicker{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-size:12px;
+      letter-spacing:.08em;
+      font-weight:500;
+      background:rgba(199,47,122,.075);
+    }
+    .letter-kicker::before{
+      width:6px;
+      height:6px;
+      opacity:.7;
+    }
+    .side-label{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      letter-spacing:.08em;
+      font-weight:500;
+      opacity:.72;
+    }
+    .side-num{
+      font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+      font-weight:600;
+      letter-spacing:-.03em;
+    }
+
+
+    /* V6: colorful chat replay text */
+    .replay-bubble{
+      color:var(--msgColor,#382638);
+      text-shadow:0 0 0 rgba(0,0,0,0);
+    }
+    .replay-msg.me .replay-bubble{
+      color:var(--msgColor,#0d6f8d);
+    }
+    .floating-comment{
+      color:var(--floatColor,#fff);
+      text-shadow:0 0 12px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.18);
+    }
+
+
+    /* V7: redesign layer 1 into an atmospheric photo wall with a central heart */
+    .timeline-rail,.orbit-ring,.heart-outline{display:none!important;}
+    .scrap-stage{
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.05), transparent 34%),
+        radial-gradient(circle at 18% 16%, rgba(255,120,190,.08), transparent 20%),
+        radial-gradient(circle at 82% 22%, rgba(130,220,255,.08), transparent 24%);
+    }
+    .photo-piece{
+      transition:transform .35s ease, box-shadow .35s ease;
+    }
+    .photo-piece:hover{
+      transform:translate(var(--x), var(--y)) scale(1.04) rotate(var(--rot));
+      box-shadow:0 34px 72px rgba(0,0,0,.34), 0 0 24px rgba(255,255,255,.12);
+      z-index:30;
+    }
+    .photo-piece.wall-bg{
+      opacity:.78;
+      filter:saturate(.95) brightness(.98);
+    }
+    .photo-piece.wall-bg .image::after{
+      background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.16));
+    }
+    .photo-piece.heart-core{
+      z-index:12;
+      box-shadow:0 24px 54px rgba(0,0,0,.28), 0 0 22px rgba(255,255,255,.08);
+    }
+    .photo-piece.heart-core .image::after{
+      background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.1));
+    }
+    .hero-note{
+      top:50%;
+      font-size:clamp(36px, 6vw, 74px);
+      text-shadow:0 0 18px rgba(255,255,255,.16), 0 0 38px rgba(255,90,165,.34), 0 10px 26px rgba(0,0,0,.26);
+    }
+    .scrap-label{
+      bottom:46px;
+      padding:10px 20px;
+      background:rgba(255,255,255,.08);
+      backdrop-filter:blur(10px);
+    }
+
+    .blessing-emote{
+      display:block;
+      width:92px;
+      max-width:42vw;
+      border-radius:18px;
+      margin-top:8px;
+      box-shadow:0 10px 18px rgba(0,0,0,.10);
+    }
+
+
+    /* V3 custom polish */
+    .photo-piece{
+      padding:0 !important;
+      border:none !important;
+      background:transparent !important;
+      box-shadow:0 18px 42px rgba(0,0,0,.24) !important;
+    }
+    .photo-piece .image{
+      width:100% !important;
+      height:100% !important;
+      border-radius:18px !important;
+      background-image:var(--photo), var(--layer1Bg) !important;
+      background-size:cover, cover !important;
+      background-position:center, center !important;
+    }
+    .photo-piece .image::after{
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.10)) !important;
+    }
+    .photo-piece .caption,
+    .photo-piece .tape,
+    .photo-piece.ticket::before,
+    .photo-piece.ticket::after,
+    .photo-piece.film::before{
+      display:none !important;
+    }
+    .photo-piece.wall-bg{opacity:.96 !important; filter:saturate(1.02) brightness(1.04) !important;}
+    .photo-piece.heart-core{opacity:1 !important;}
+    .hero-note{
+      font-family:"STXingkai","KaiTi","FZShuTi","Segoe Script",cursive !important;
+      color:#ff8fc5 !important;
+      font-size:clamp(34px, 5.6vw, 66px) !important;
+      text-shadow:0 0 18px rgba(255,255,255,.18),0 0 28px rgba(255,105,180,.32),0 12px 24px rgba(0,0,0,.20) !important;
+    }
+    .scrap-label{
+      font-family:"STXingkai","KaiTi","FZShuTi","Segoe Script",cursive !important;
+      color:#ff95cb !important;
+      font-size:24px !important;
+      letter-spacing:.02em !important;
+      background:rgba(255,255,255,.06) !important;
+      border-color:rgba(255,255,255,.10) !important;
+      padding:8px 18px !important;
+      box-shadow:none !important;
+    }
+    .group-chat{background:linear-gradient(180deg,rgba(252,250,255,.95),rgba(255,243,249,.94)) !important;}
+    .blessing-chat-list{scroll-behavior:smooth;}
+    .blessing-emote{display:block; margin-top:8px; max-width:120px; border-radius:16px;}
+    .replay-name{font-size:12px !important;}
+    .chat-falling-emote{
+      position:absolute; top:-120px; left:var(--fxLeft); width:74px; height:74px; z-index:7;
+      pointer-events:none; opacity:.95; animation:chatEmoteFall var(--fxDur) linear forwards;
+      filter:drop-shadow(0 12px 22px rgba(0,0,0,.18));
+      transform:rotate(var(--fxRot));
+    }
+    .chat-falling-emote img{width:100%; height:100%; object-fit:contain; border-radius:18px;}
+    @keyframes chatEmoteFall{
+      0%{transform:translateY(0) rotate(var(--fxRot)) scale(.85); opacity:0}
+      12%{opacity:1}
+      100%{transform:translateY(calc(100vh + 160px)) rotate(calc(var(--fxRot) + 18deg)) scale(1.06); opacity:0}
+    }
+
+
+    /* V4 cinematic polish */
+    .next{
+      overflow:hidden;
+      padding:14px 22px !important;
+      border-radius:999px !important;
+      color:#5a2348 !important;
+      font-weight:700 !important;
+      letter-spacing:.02em !important;
+      background:linear-gradient(135deg,#fff1c8 0%,#ffc8e6 48%,#ffd9f3 100%) !important;
+      box-shadow:0 12px 28px rgba(255,128,182,.22), inset 0 1px 0 rgba(255,255,255,.72) !important;
+      border:1px solid rgba(255,255,255,.55) !important;
+      backdrop-filter:blur(10px);
+    }
+    .next::before{
+      content:"♡";
+      margin-right:8px;
+      display:inline-block;
+      color:#ff78bc;
+      transform:translateY(-1px);
+    }
+    .next::after{
+      content:"";
+      position:absolute; inset:-2px auto -2px -36%; width:32%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);
+      transform:skewX(-22deg);
+      transition:transform .8s ease;
+    }
+    .next:hover{transform:translateY(-3px) scale(1.03) !important;}
+    .next:hover::after{transform:translateX(420%) skewX(-22deg);}
+
+    .photo-piece:hover{
+      transform:translate(var(--x), var(--y)) scale(1.14) rotate(var(--rot)) !important;
+      box-shadow:0 30px 80px rgba(0,0,0,.30),0 0 18px rgba(255,255,255,.16) !important;
+      z-index:48 !important;
+    }
+    .hero-note{
+      z-index:25 !important;
+      white-space:normal;
+      max-width:min(78vw,880px);
+      line-height:1.35 !important;
+    }
+    .scrap-label{display:none !important;}
+    .montage-overlay{
+      position:fixed; inset:0; z-index:120; pointer-events:none; opacity:0;
+      background:rgba(10,8,18,.12); display:flex; align-items:center; justify-content:center;
+      transition:opacity .28s ease;
+    }
+    .montage-overlay.show{opacity:1;}
+    .montage-photo{
+      width:min(72vw,980px); height:min(72vh,640px); border-radius:34px;
+      background:center/cover no-repeat; box-shadow:0 34px 90px rgba(0,0,0,.34);
+      transform:scale(1.08); opacity:0;
+      animation:none;
+      position:relative; overflow:hidden;
+    }
+    .montage-photo::after{
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 24%, transparent 72%, rgba(255,255,255,.18));
+      mix-blend-mode:screen;
+    }
+    .montage-overlay.show .montage-photo{animation:montageFlash .9s cubic-bezier(.2,.82,.2,1) forwards;}
+    @keyframes montageFlash{
+      0%{opacity:0; transform:scale(1.18) rotate(-2deg); filter:blur(4px) saturate(1.18)}
+      18%{opacity:1; transform:scale(1.03) rotate(0deg); filter:blur(0) saturate(1.1)}
+      70%{opacity:1; transform:scale(1.0);}
+      100%{opacity:0; transform:scale(.96) rotate(.5deg); filter:blur(.5px)}
+    }
+    .cake-emote-pop{
+      position:absolute; z-index:13; width:72px; height:72px; pointer-events:none;
+      animation:cakeEmotePop 1.8s cubic-bezier(.17,.84,.24,1) forwards;
+      filter:drop-shadow(0 14px 20px rgba(0,0,0,.18));
+    }
+    .cake-emote-pop img{width:100%; height:100%; object-fit:contain; border-radius:18px;}
+    @keyframes cakeEmotePop{
+      0%{opacity:0; transform:translateY(14px) scale(.5) rotate(-8deg)}
+      16%{opacity:1; transform:translateY(-8px) scale(1.04) rotate(4deg)}
+      72%{opacity:1; transform:translateY(-42px) scale(1)}
+      100%{opacity:0; transform:translateY(-96px) scale(.92) rotate(10deg)}
+    }
+
+
+    .photo-piece{cursor:zoom-in !important;}
+    .photo-piece:hover{
+      transform:translate(var(--x), var(--y)) scale(1.16) rotate(var(--rot)) !important;
+      box-shadow:0 34px 90px rgba(0,0,0,.34),0 0 18px rgba(255,255,255,.18) !important;
+      z-index:58 !important;
+    }
+    .photo-viewer{
+      position:fixed; inset:0; z-index:160; display:none; align-items:center; justify-content:center;
+    }
+    .photo-viewer.open{display:flex;}
+    .photo-viewer-backdrop{
+      position:absolute; inset:0; background:rgba(15,10,22,.72); backdrop-filter:blur(8px);
+    }
+    .photo-viewer-card{
+      position:relative; z-index:2; width:min(86vw,1080px); height:min(86vh,820px);
+      border-radius:26px; overflow:hidden; box-shadow:0 28px 90px rgba(0,0,0,.42); background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .photo-viewer-card img{width:100%; height:100%; object-fit:contain; background:#120e18;}
+    .photo-viewer-x{
+      position:absolute; top:14px; right:14px; z-index:3; border:none; width:42px; height:42px; border-radius:50%;
+      background:rgba(255,255,255,.18); color:#fff; font-size:28px; cursor:pointer; backdrop-filter:blur(8px);
+    }
+
+    @media(max-width:920px){.qq-group,.anniversary-wrap{grid-template-columns:1fr; overflow:auto}.group-cover,.group-chat,.anniv-poster,.cake-card{min-height:300px}.panel{height:82vh}.group-chat{height:520px}.bubble{max-width:90%}}
+    @media(max-width:520px){.open-hint{font-size:12px}.mega-envelope{height:280px}.mega-envelope.open .env-letter{transform:translateY(-128px) scale(1)}.panel{width:94vw;height:80vh}.layer-title{left:18px;top:18px}.next{right:16px;bottom:16px}.hero-note{font-size:34px;width:86vw;min-width:0;white-space:normal}.qq-group,.anniversary-wrap{padding:68px 18px 88px}.photo-piece{--w:64px!important;--h:86px!important}.chat-phone{width:94vw}.replay-bubble{font-size:13px;max-width:66vw}.letter-final{grid-template-columns:1fr}.letter-side{display:none}.letter-main{padding:28px 22px}.letter-text{padding:18px 16px}}
+  </style>
+</head>
+<body>
+  <div class="blur-bg"></div>
+  <div class="sparkle s1"></div><div class="sparkle s2"></div>
+  <canvas id="fx"></canvas>
+  <button class="music-btn" id="musicBtn" title="开/关背景音">♪</button>
+  <div class="montage-overlay" id="montageOverlay"><div class="montage-photo" id="montagePhoto"></div></div>
+  <div class="photo-viewer" id="photoViewer"><div class="photo-viewer-backdrop" id="photoViewerClose"></div><div class="photo-viewer-card"><button class="photo-viewer-x" id="photoViewerX">×</button><img id="photoViewerImg" alt="photo"></div></div>
+  <div class="topbar" id="topbar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="layer-label" id="layerLabel">第 1 层</span></div>
+
+  <main class="app">
+    <section class="opening" id="opening">
+      <div class="open-hint">点击五层信封 · 打开这份像做了很多天的生日告白</div>
+      <div class="mega-envelope" id="megaEnvelope" aria-label="五层表白信封">
+        <div class="env-depth d4"></div><div class="env-depth d3"></div><div class="env-depth d2"></div><div class="env-depth d1"></div>
+        <div class="env-back"></div>
+        <div class="env-letter"><h1><span id="recipientName">小笨蛋</span><br>生日快乐</h1><p id="openingText"></p></div>
+        <div class="env-front"></div><div class="env-flap"></div><div class="seal">❤</div>
+      </div>
+    </section>
+
+    <section class="layer" id="layer1">
+      <div class="panel">
+        <div class="panel-bg"></div><div class="panel-vignette"></div>
+        <div class="layer-title"></div>
+        <div class="scrap-stage" id="scrapStage"><div class="timeline-rail"></div><div class="orbit-ring"></div></div>
+        <div class="heart-outline"><svg viewBox="0 0 500 420"><path d="M250 365 C 70 235 30 132 91 74 C 145 22 219 59 250 117 C 281 59 355 22 409 74 C 470 132 430 235 250 365Z"/></svg></div>
+        <div class="hero-note" id="heroNote"></div>
+        <div class="scrap-label" id="scrapLabel">想把喜欢堆满给你</div>
+        <button class="next" id="next1" disabled>进入第二层 →</button>
+      </div>
+    </section>
+
+    <section class="layer" id="layer2">
+      <div class="panel">
+        <div class="panel-bg"></div><div class="panel-vignette"></div>
+        <div class="layer-title"></div>
+        <div class="qq-group">
+          <div class="group-cover"><div><h2 id="blessingCore"></h2><p>FRIENDS ARE SENDING BLESSINGS</p></div></div>
+          <div class="group-chat">
+            <div class="group-head"><div class="group-icon">💌</div><div><div class="group-name">今天的祝福</div><div class="group-online">大家都在把温柔发给你</div></div></div>
+            <div class="blessing-chat-list" id="blessingList"></div>
+          </div>
+        </div>
+        <button class="next" id="next2">进入第三层 →</button>
+      </div>
+    </section>
+
+    <section class="layer" id="layer3">
+      <div class="panel">
+        <div class="layer-title"></div>
+        <div class="anniversary-wrap">
+          <div class="anniv-poster"><div class="anniv-card"><div class="anniv-tag">DAY MEMO · JUST FOR YOU</div><div class="anniv-days" id="daysNum">177</div><div class="anniv-title">DAYS OF US</div><div class="anniv-text" id="annivText"></div></div></div>
+          <div class="cake-card" id="cakeCard">
+            <div>
+              <h2>点蛋糕，吃掉它 🎂</h2>
+              <div class="cake-tip">吃一口~有惊喜♡</div>
+              <svg class="cake-svg" id="cakeSvg" viewBox="0 0 340 260" role="img" aria-label="互动电子蛋糕">
+                <rect x="0" y="0" width="340" height="260" rx="28" fill="#fff7fb"/><ellipse cx="170" cy="216" rx="116" ry="18" fill="#ead4df"/>
+                <rect x="82" y="112" width="176" height="94" rx="18" fill="#ff9fc8"/>
+                <path d="M82 129 C112 148,128 106,156 128 C185 151,204 105,230 128 C244 140,251 138,258 130 L258 150 L82 150Z" fill="#fff0b8"/>
+                <rect x="104" y="75" width="132" height="58" rx="16" fill="#ffd6ea"/>
+                <path d="M104 89 C124 106,135 70,157 89 C181 110,195 68,216 88 C226 98,232 96,236 90 L236 110 L104 110Z" fill="#fff7c9"/>
+                <g id="candles"><rect x="132" y="42" width="10" height="36" rx="5" fill="#7bdcff"/><rect x="166" y="36" width="10" height="42" rx="5" fill="#ff7bb7"/><rect x="200" y="42" width="10" height="36" rx="5" fill="#ffd36e"/><path d="M137 30 C126 45,148 45,137 30Z" fill="#ffb329"/><path d="M171 24 C160 41,183 41,171 24Z" fill="#ffb329"/><path d="M205 30 C194 45,216 45,205 30Z" fill="#ffb329"/></g>
+                <circle cx="124" cy="166" r="8" fill="#fff"/><circle cx="168" cy="176" r="8" fill="#fff"/><circle cx="214" cy="162" r="8" fill="#fff"/><circle cx="142" cy="98" r="6" fill="#fff"/><circle cx="198" cy="98" r="6" fill="#fff"/><g id="bites"></g>
+              </svg>
+              <div class="cake-progress"><div class="cake-bar" id="cakeBar"></div></div><div class="cake-status" id="cakeStatus">还剩 8 口</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" id="layer4">
+      <div class="panel">
+        <div class="panel-bg"></div><div class="panel-vignette"></div>
+        <div class="layer-title"></div>
+        <div class="chat-stage">
+          <div class="chat-phone"><div class="chat-stream" id="chatStream"></div></div>
+        </div>
+        <button class="next" id="next4">进入第五层 →</button>
+      </div>
+    </section>
+
+    <section class="layer" id="layer5">
+      <div class="letter-final">
+        <div class="letter-bg"></div><div class="wax1"></div><div class="wax2"></div>
+        <aside class="letter-side">
+          <div class="side-num">177</div>
+          <div class="side-label">最后一页，写给你</div>
+        </aside>
+        <section class="letter-main">
+          <div class="letter-kicker">只给你看的信</div>
+          <h2>给你的生日情书</h2>
+          <div class="letter-text" id="letterText"></div>
+          <div class="letter-sign" id="letterSign"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+<script>
+const CONFIG = {
+  receiver: "小笨蛋绮宝",
+  sender: "爱你的兰兰",
+  daysKnown: 177,
+  backgrounds: {
+  "main": "assets/photos/p02.jpg",
+  "layer1": "assets/photos/p02.jpg",
+  "layer2": "assets/photos/p02.jpg",
+  "layer3": "assets/photos/p02.jpg",
+  "layer4": "assets/photos/p02.jpg",
+  "layer5": "assets/photos/p02.jpg"
+},
+  openingLine: "生日快乐哇，我的小笨蛋~",
+  layer1FlashText: "绮宝，过完今天你就21周岁喽，我们一定要一起好好的活下去，健健康康，平平安安，每天都开开心心的，愿我最爱的老婆早日康复♡",
+  photos: [
+  "assets/photos/p01.jpg",
+  "assets/photos/p02.jpg",
+  "assets/photos/p03.jpg",
+  "assets/photos/p04.jpg",
+  "assets/photos/p05.jpg",
+  "assets/photos/p06.jpg",
+  "assets/photos/p07.jpg",
+  "assets/photos/p08.jpg",
+  "assets/photos/p09.jpg",
+  "assets/photos/p10.jpg",
+  "assets/photos/p11.jpg",
+  "assets/photos/p12.jpg",
+  "assets/photos/p13.jpg",
+  "assets/photos/p14.jpg",
+  "assets/photos/p15.jpg",
+  "assets/photos/p16.jpg",
+  "assets/photos/p17.jpg",
+  "assets/photos/p18.jpg",
+  "assets/photos/p19.jpg",
+  "assets/photos/p20.jpg",
+  "assets/photos/p21.jpg",
+  "assets/photos/p22.jpg"
+],
+  blessingsTitle: "生日快乐\\n被很多很多爱包围",
+  blessings: [
+  {name:"大笨蛋", avatar:"💗", text:"生日快乐，我永远爱你哦~你的大笨蛋老公~"},
+  {name:"项兰兰", avatar:"♡", text:"天天叫我老公也不害臊~我爱你哦~嘻嘻~老婆大人"},
+  {name:"猪猪兰", avatar:"🐷", text:"今天要蹭蹭你~", emote:"assets/emotes/p06.gif"},
+  {name:"项兰溪", avatar:"🌸", text:"生日快乐，我永远爱你哦，我们所有兰兰都会爱着你♡"},
+  {name:"绮宝应援团", avatar:"🎀", text:"今天要把最甜的祝福全部送给绮绮，21岁也要平平安安。"},
+  {name:"抱抱兰", avatar:"🫂", text:"不开心的时候也没关系，我们会一直抱抱你，慢慢陪你变好。"},
+  {name:"心动小分队", avatar:"💌", text:"生日快乐呀，愿绮宝被爱包围，烦恼统统退散。"},
+  {name:"臭宝守护队", avatar:"✨", text:"今天绮绮最大！要多吃蛋糕，多笑一笑，多收到一点偏爱。"},
+  {name:"小爱神兰", avatar:"🪽", text:"愿小笨蛋绮宝早日康复，心里亮亮的，身体也轻轻的。"},
+  {name:"兰兰二号机", avatar:"💞", text:"以后也要和兰兰一起好好活下去，健健康康，长长久久。"},
+  {name:"乖宝补给站", avatar:"🍓", text:"今天份的可爱和幸运已经送达，请绮绮签收。"},
+  {name:"爱你的兰兰", avatar:"🌷", text:"不止今天，往后的每一天，也都想继续认真爱你。"}
+],
+  anniversaryText: "从认识的第一天开始，世界就多了一点可爱。第 177 天，我还是想把最好的祝福都送给你。",
+  cakeWishes: [
+  "第一口：祝我的小寿星越来越漂酿～永远做我眼里最闪亮的崽！",
+  "第二口：祝我的小宝贝越来越阔耐～焦虑滚远远~",
+  "第三口：祝我的小笨蛋越来越聪明～恋爱有套路，吵架能赢人，智商情商双在线~",
+  "第四口：祝我的小绮绮越来越幸福~和我的关系越来越好~最后走到一起，白头偕老~",
+  "第五口：祝我的小天使朋友越来越多～情绪稳定不内耗不孤单，难过有人陪，开心有人笑，永远被爱包围不缺席~",
+  "第六口：祝我的小宝宝幸福安康，不再遇到讨厌的事情，坏人全被抓光光~",
+  "第七口：祝我的臭臭宝永远不会和最爱的人分开，一直恩恩爱爱的在一起~不再有苦恼的烦心事~",
+  "最后一口：祝我的老婆大人，永远幸福，永远快乐，永远开心，永远不会被病魔打败！！！"
+],
+  chatReplay: [
+  {
+    "side": "left",
+    "name": "绮绮",
+    "avatar": "♡",
+    "text": "兰兰~"
+  },
+  {
+    "side": "right",
+    "name": "兰兰",
+    "avatar": "♡",
+    "text": "在~！"
+  },
+  {
+    "side": "left",
+    "name": "绮绮",
+    "avatar": "🥺",
+    "text": "（抱）"
+  },
+  {
+    "side": "right",
+    "name": "兰兰",
+    "avatar": "💗",
+    "text": "（抱紧紧~）"
+  },
+  {
+    "side": "left",
+    "name": "绮绮",
+    "avatar": "💌",
+    "text": "我爱你"
+  },
+  {
+    "side": "right",
+    "name": "兰兰",
+    "avatar": "♡",
+    "text": "我也爱你（亲亲）"
+  },
+  {
+    "side": "left",
+    "name": "绮绮",
+    "avatar": "💗",
+    "text": "亲亲"
+  },
+  {
+    "side": "right",
+    "name": "兰兰",
+    "avatar": "😼",
+    "text": "臭宝，嘿嘿~"
+  },
+  {
+    "side": "left",
+    "name": "绮绮",
+    "avatar": "？",
+    "text": "唔诶？"
+  },
+  {
+    "side": "right",
+    "name": "兰兰",
+    "avatar": "🐷",
+    "text": "臭臭宝~"
+  },
+  {
+    "side": "left",
+    "name": "绮绮",
+    "avatar": "！",
+    "text": "才不臭！"
+  },
+  {
+    "side": "right",
+    "name": "兰兰",
+    "avatar": "🫶",
+    "text": "那就是我的乖乖宝~老婆大人！！"
+  }
+],
+  floatingComments: [
+  "小笨蛋~",
+  "臭宝~",
+  "我爱你~",
+  "臭臭宝~",
+  "怎么啦~乖宝",
+  "老婆大人~",
+  "Super八嘎~",
+  "绮绮宝贝~",
+  "绮宝~"
+],
+  emotes: [
+  "assets/emotes/e01.jpg",
+  "assets/emotes/e02.jpg",
+  "assets/emotes/e03.jpg",
+  "assets/emotes/p01.gif",
+  "assets/emotes/p02.gif",
+  "assets/emotes/p03.gif",
+  "assets/emotes/p04.gif",
+  "assets/emotes/p05.gif",
+  "assets/emotes/p06.gif"
+],
+  loveLetter: "亲爱的小笨蛋绮宝：\n\n生日快乐哇，我的小笨蛋。\n\n认识你的第177天，我还是觉得，能遇见你是一件很幸运、很珍贵的事情。我们都不是那种特别轻松的人，身体和心里都有各自要面对的难关，可是你出现在我的生活里以后，我好像真的多了一点想把日子过下去的勇气。\n\n我希望你的抑郁症可以一点一点好起来。不是要求你突然变得很快乐，也不是要你把难过全部藏起来。我只希望那些很重很重的情绪，能慢慢放过你一点；希望你醒来的时候，世界没有那么灰；希望你难过的时候，能记得还有一个兰兰一直在这里，很认真、很笨拙、但很坚定地爱着你。\n\n我也会努力好好照顾自己。希望我的心脏也争气一点，慢慢好起来，能陪你走更远的路。等我们都变得更好一点，等身体和生活都更稳定一点，我想和你真正地在一起，牵着你的手，去过很普通但很安心的日子。一起吃饭，一起睡懒觉，一起吵吵闹闹，一起把小家布置得暖暖的，然后很认真地结婚。\n\n你是女孩子，我也是女孩子，可是喜欢你这件事，在我心里一点都不奇怪。它很自然，很柔软，也很郑重。你不是谁的负担，不是麻烦，也不是需要被世界放弃的人。你是我的小笨蛋绮宝，是我想抱紧、想哄、想陪着慢慢好起来的人。\n\n所以今天，我想把最好的祝福都给你：愿你21岁以后，平平安安，健健康康，每天都能多一点开心；愿坏情绪离你远一点，愿病痛少折磨你一点；愿你永远有人爱，永远有人接住，永远不会觉得自己是孤单的。\n\n生日快乐，我最爱的老婆大人。\n\n以后也请和我一起，好好活下去，好好变好，好好相爱。"
+};
+
+const params = new URLSearchParams(location.search);
+if(params.get('name')) CONFIG.receiver = params.get('name');
+if(params.get('from')) CONFIG.sender = params.get('from');
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const cssUrl = src => /^url\(/.test(src) ? src : `url("${src}")`;
+document.documentElement.style.setProperty('--mainBg', cssUrl(CONFIG.backgrounds.main));
+document.documentElement.style.setProperty('--layer1Bg', cssUrl(CONFIG.backgrounds.layer1));
+document.documentElement.style.setProperty('--layer2Bg', cssUrl(CONFIG.backgrounds.layer2));
+document.documentElement.style.setProperty('--layer3Bg', cssUrl(CONFIG.backgrounds.layer3));
+document.documentElement.style.setProperty('--layer4Bg', cssUrl(CONFIG.backgrounds.layer4));
+document.documentElement.style.setProperty('--layer5Bg', cssUrl(CONFIG.backgrounds.layer5));
+
+$('#recipientName').textContent = CONFIG.receiver;
+$('#openingText').textContent = CONFIG.openingLine;
+$('#blessingCore').innerHTML = CONFIG.blessingsTitle.replace(/\\n/g,'<br>');
+$('#daysNum').textContent = CONFIG.daysKnown;
+$('#annivText').textContent = CONFIG.anniversaryText;
+$('#letterSign').textContent = `—— ${CONFIG.sender}`;
+
+let currentLayer = 0, started1 = false, started2 = false, started4 = false, typedFinal = false;
+const topbar = $('#topbar'), dots = $$('.dot'), layerLabel = $('#layerLabel');
+
+$('#megaEnvelope').addEventListener('click', () => {
+  const env = $('#megaEnvelope');
+  if(env.classList.contains('open')) return;
+  env.classList.add('open');
+  burst(innerWidth/2, innerHeight/2, 140);
+  playToneSequence();
+  setTimeout(()=>{ $('#opening').classList.add('hide'); topbar.classList.add('show'); gotoLayer(1); }, 1600);
+});
+
+function switchToLayer(n){
+  if(currentLayer){
+    const old = $('#layer'+currentLayer);
+    old.classList.remove('active'); old.classList.add('leaving');
+    setTimeout(()=>old.classList.remove('leaving'), 550);
+  }
+  currentLayer = n;
+  $('#layer'+n).classList.add('active');
+  dots.forEach((d,i)=>d.classList.toggle('on', i===n-1));
+  layerLabel.textContent = ``;
+  if(n===1 && !started1){ started1 = true; startScrapHeart(); }
+  if(n===2 && !started2){ started2 = true; startBlessingChat(); }
+  if(n===4 && !started4){ started4 = true; startChatReplay(); }
+  if(n===5){ typeLetter(); finalFireworks(); }
+}
+
+function playMontageTransition(done){
+  const overlay = $('#montageOverlay');
+  const photo = $('#montagePhoto');
+  const pick = CONFIG.photos[Math.floor(Math.random()*CONFIG.photos.length)] || CONFIG.backgrounds.main;
+  photo.style.backgroundImage = `url("${pick}")`;
+  overlay.classList.add('show');
+  setTimeout(()=>{ if(done) done(); }, 320);
+  setTimeout(()=>{ overlay.classList.remove('show'); }, 920);
+}
+
+function gotoLayer(n){
+  if(n===currentLayer) return;
+  if(currentLayer){
+    playMontageTransition(()=>switchToLayer(n));
+  }else{
+    switchToLayer(n);
+  }
+}
+$('#next1').onclick = () => gotoLayer(2);
+$('#next2').onclick = () => gotoLayer(3);
+$('#next4').onclick = () => gotoLayer(5);
+
+function heartPoint(t, sx, sy){
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+  return {x:x*sx, y:y*sy};
+}
+
+function getPhoto(i){
+  return CONFIG.photos[i % CONFIG.photos.length] || CONFIG.backgrounds.layer1;
+}
+
+function openPhotoViewer(src){
+  const viewer = $('#photoViewer');
+  const img = $('#photoViewerImg');
+  img.src = src;
+  viewer.classList.add('open');
+}
+function closePhotoViewer(){
+  $('#photoViewer').classList.remove('open');
+}
+$('#photoViewerClose').onclick = closePhotoViewer;
+$('#photoViewerX').onclick = closePhotoViewer;
+
+
+function startScrapHeart(){
+  const stage = $('#scrapStage');
+  stage.querySelectorAll('.photo-piece').forEach(el=>el.remove());
+  const panel = $('#layer1 .panel');
+  const w = panel.clientWidth, h = panel.clientHeight;
+  const cols = 6;
+  const rows = 4;
+  const totalPieces = Math.max(24, CONFIG.photos.length + 4);
+  const stepX = w / cols;
+  const stepY = h / rows;
+
+  function makePiece({x,y,wid,hei,rot,startX,startY,delay,dur,src,z}){
+    const piece = document.createElement('div');
+    piece.className = 'photo-piece wall-bg';
+    piece.style.setProperty('--w', `${wid}px`);
+    piece.style.setProperty('--h', `${hei}px`);
+    piece.style.setProperty('--pad', '0px');
+    piece.style.setProperty('--r', '18px');
+    piece.style.setProperty('--capH', '0px');
+    piece.style.setProperty('--x', `${x}px`);
+    piece.style.setProperty('--y', `${y}px`);
+    piece.style.setProperty('--startX', `${startX}px`);
+    piece.style.setProperty('--startY', `${startY}px`);
+    piece.style.setProperty('--midX', `${startX*.22}px`);
+    piece.style.setProperty('--midY', `${startY*.08}px`);
+    piece.style.setProperty('--rot', rot);
+    piece.style.setProperty('--startRot', rot);
+    piece.style.setProperty('--startScale', '1.02');
+    piece.style.setProperty('--dur', dur);
+    piece.style.setProperty('--delay', delay);
+    piece.style.setProperty('--hue', '0');
+    piece.style.setProperty('--hue2', '0');
+    piece.style.setProperty('--photo', cssUrl(src));
+    piece.style.zIndex = z;
+    piece.dataset.src = src;
+    const img = document.createElement('div'); img.className='image';
+    piece.appendChild(img);
+    piece.addEventListener('click', ()=>openPhotoViewer(src));
+    stage.appendChild(piece);
+  }
+
+  for(let i=0;i<totalPieces;i++){
+    const col = i % cols;
+    const row = Math.floor(i / cols) % rows;
+    const portrait = (i % 4 === 1 || i % 4 === 2);
+    const src = CONFIG.photos[(i*2 + (i%5)) % CONFIG.photos.length] || getPhoto(i);
+    const baseW = portrait ? Math.min(168, stepX*0.92) : Math.min(232, stepX*1.20);
+    const baseH = portrait ? Math.min(228, stepY*1.30) : Math.min(156, stepY*0.96);
+    const offsetX = portrait ? -18 : 8;
+    const x = -w/2 + col*stepX + (stepX - baseW)/2 + offsetX + ((row+col)%2===0 ? -12 : 12) + (Math.random()-.5)*20;
+    const y = -h/2 + row*stepY + (stepY - baseH)/2 - 16 + ((col%3)-1)*10 + (Math.random()-.5)*18;
+    makePiece({
+      x,
+      y,
+      wid: baseW,
+      hei: baseH,
+      rot: `${-10 + Math.random()*20}deg`,
+      startX: -w*0.48 + (Math.random()*w*0.96),
+      startY: -h*1.10 - Math.random()*120,
+      delay: `${i*0.15}s`,
+      dur: `${1.8 + (i%4)*0.14}s`,
+      src,
+      z: 6 + row*4 + (i%4)
+    });
+  }
+
+  const totalTime = totalPieces*150 + 2500;
+  setTimeout(()=>typeAndErase($('#heroNote'), CONFIG.layer1FlashText), totalTime);
+  setTimeout(()=>{ $('#next1').disabled = false; burst(innerWidth/2, innerHeight/2, 100); }, totalTime + 900);
+}
+
+function typeAndErase(el, text){
+  let i=0, deleting=false;
+  el.textContent=''; el.classList.add('show');
+  const timer=setInterval(()=>{
+    if(!deleting){ el.textContent=text.slice(0,i++); if(i>text.length+1) deleting=true; }
+    else{ el.textContent=text.slice(0,i--); if(i<0){clearInterval(timer); el.classList.remove('show');} }
+  }, deleting ? 42 : 82);
+}
+
+function startBlessingChat(){
+  const list = $('#blessingList');
+  list.innerHTML = '';
+  const extra = [
+    {name:'晚安小队', avatar:'🌙', text:'今晚也要做个轻轻松松的好梦哦。'},
+    {name:'抱抱快递', avatar:'🧸', text:'给绮绮送来一个大大的抱抱。'},
+    {name:'甜甜补给站', avatar:'🍰', text:'新的一岁请继续被甜甜的爱意包围。'},
+    {name:'幸运星', avatar:'⭐', text:'愿坏情绪少一点，好消息多一点。'}
+  ];
+  const sequence = [...CONFIG.blessings, ...extra, ...CONFIG.blessings.slice(0,6)];
+  let i = 0;
+  const tick = () => {
+    const m = sequence[i];
+    const row = document.createElement('div');
+    row.className = 'bless-msg' + (i%3===1 ? ' right' : '');
+    const hue = (i*47)%360;
+    const av = document.createElement('div'); av.className='avatar'; av.textContent=m.avatar || '💌';
+    av.style.setProperty('--c1', `hsl(${hue},90%,68%)`);
+    av.style.setProperty('--c2', `hsl(${(hue+75)%360},90%,72%)`);
+    const wrap = document.createElement('div');
+    const from = document.createElement('div'); from.className='from'; from.textContent=m.name || `好友${i+1}`;
+    const bubble = document.createElement('div'); bubble.className='bubble';
+    bubble.textContent = m.text || m;
+    if(m.emote){
+      const img = document.createElement('img');
+      img.className = 'blessing-emote';
+      img.src = m.emote;
+      bubble.appendChild(img);
+    }
+    wrap.append(from,bubble); row.append(av,wrap); list.appendChild(row);
+    if(list.children.length > 18) list.removeChild(list.children[0]);
+    list.scrollTo({top:list.scrollHeight, behavior:'smooth'});
+    if(i%4===0) burst(innerWidth*.5, innerHeight*.5, 16);
+    i++;
+    if(i < sequence.length) setTimeout(tick, 520);
+  };
+  tick();
+}
+
+const bitePositions = [[246,112,34],[218,159,30],[170,126,28],[119,153,30],[201,202,34],[139,203,32],[94,121,30],[250,190,32]];
+let cakeBites = 0;
+$('#cakeSvg').addEventListener('click', eatCake);
+function eatCake(){
+  if(cakeBites >= bitePositions.length) return;
+  const [x,y,r] = bitePositions[cakeBites];
+  const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circle.setAttribute('cx',x); circle.setAttribute('cy',y); circle.setAttribute('r',r);
+  circle.setAttribute('fill','#fff7fb'); circle.setAttribute('stroke','#f1d7e4'); circle.setAttribute('stroke-width','2');
+  $('#bites').appendChild(circle);
+
+  const crumbs = document.createElementNS('http://www.w3.org/2000/svg','g');
+  for(let i=0;i<12;i++){
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx', x+(Math.random()-.5)*r*1.7); dot.setAttribute('cy', y+(Math.random()-.5)*r*1.4);
+    dot.setAttribute('r', 2+Math.random()*3.5); dot.setAttribute('fill',['#ff7bb7','#ffd36e','#fff','#8df2ff'][i%4]);
+    crumbs.appendChild(dot);
+  }
+  $('#bites').appendChild(crumbs);
+  showCakeWish(CONFIG.cakeWishes[cakeBites] || '愿你今天超级开心。');
+  spawnCakeEmote();
+  cakeBites++;
+  const left = bitePositions.length - cakeBites;
+  $('#cakeBar').style.transform = `scaleX(${left/bitePositions.length})`;
+  $('#cakeStatus').textContent = left ? `还剩 ${left} 口` : '吃完啦，进入聊天弹幕！';
+  burst(innerWidth/2, innerHeight*.55, 46);
+  if(left===0) setTimeout(()=>gotoLayer(4), 1600);
+}
+function showCakeWish(text){
+  const pop = document.createElement('div');
+  pop.className = 'cake-wish-pop';
+  pop.textContent = text;
+  $('#cakeCard').appendChild(pop);
+  setTimeout(()=>pop.remove(), 1900);
+}
+
+function spawnCakeEmote(){
+  const card = $('#cakeCard');
+  if(!card || !CONFIG.emotes || !CONFIG.emotes.length) return;
+  const pop = document.createElement('div');
+  pop.className = 'cake-emote-pop';
+  pop.style.left = `${46 + Math.random()*56}%`;
+  pop.style.top = `${34 + Math.random()*18}%`;
+  const img = document.createElement('img');
+  img.src = CONFIG.emotes[Math.floor(Math.random()*CONFIG.emotes.length)];
+  pop.appendChild(img);
+  card.appendChild(pop);
+  setTimeout(()=>pop.remove(), 1900);
+}
+
+
+function startChatReplay(){
+  const stream = $('#chatStream');
+  stream.innerHTML = '';
+  stopChatEmoteRain();
+  startChatEmoteRain();
+  let i = 0;
+  const spawn = () => {
+    const item = CONFIG.chatReplay[i % CONFIG.chatReplay.length];
+    const row = document.createElement('div');
+    const side = item.side === 'right' ? 'me' : '';
+    row.className = `replay-msg ${side}`;
+    const hue = (i*39)%360;
+    const palette = ['#d9468f','#6b8cff','#00a5a8','#d28a00','#9b5de5','#ef476f','#118ab2','#2a9d8f'];
+    row.style.setProperty('--msgColor', palette[i % palette.length]);
+    const avatar = document.createElement('div');
+    avatar.className='replay-avatar';
+    avatar.textContent=item.avatar || (side ? '兰' : '绮');
+    avatar.style.setProperty('--c1', `hsl(${hue},90%,68%)`);
+    avatar.style.setProperty('--c2', `hsl(${(hue+80)%360},90%,72%)`);
+    const body = document.createElement('div'); body.className='replay-body';
+    const name = document.createElement('div'); name.className='replay-name'; name.textContent=item.name || (side?'兰兰':'绮绮');
+    if(item.emote){
+      const em = document.createElement('div'); em.className='replay-emote';
+      if(/\.(png|jpg|jpeg|gif|webp|svg)$/i.test(item.emote)){
+        const img=document.createElement('img'); img.src=item.emote; em.appendChild(img);
+      }else em.textContent=item.emote;
+      body.append(name, em);
+    }else{
+      const bubble = document.createElement('div'); bubble.className='replay-bubble'; bubble.textContent=item.text;
+      body.append(name,bubble);
+    }
+    row.append(avatar, body);
+    stream.appendChild(row);
+    while(stream.children.length > 10) stream.removeChild(stream.children[0]);
+    stream.scrollTop = stream.scrollHeight;
+    if(i%2===0) spawnFloatingComment(i);
+    if(i%3===0) burst(innerWidth/2, innerHeight/2, 22);
+    i++;
+    if(i < CONFIG.chatReplay.length + 10) setTimeout(spawn, 620);
+    else setTimeout(stopChatEmoteRain, 3500);
+  };
+  spawn();
+}
+function spawnFloatingComment(i){
+  const panel = $('#layer4 .panel');
+  const c = document.createElement('div');
+  c.className = 'floating-comment';
+  c.textContent = CONFIG.floatingComments[i % CONFIG.floatingComments.length];
+  const floatPalette = ['#ffd36e','#ff8ec7','#9eeeff','#cdb4ff','#b8f7d4','#ffffff'];
+  c.style.setProperty('--floatColor', floatPalette[i % floatPalette.length]);
+  c.style.setProperty('--top', `${82 + Math.random()*(panel.clientHeight-180)}px`);
+  c.style.setProperty('--speed', `${7 + Math.random()*3}s`);
+  $('#layer4 .panel').appendChild(c);
+  setTimeout(()=>c.remove(), 11000);
+}
+
+let chatEmoteRainTimer = null;
+function startChatEmoteRain(){
+  stopChatEmoteRain();
+  chatEmoteRainTimer = setInterval(spawnChatFallingEmote, 520);
+}
+function stopChatEmoteRain(){
+  if(chatEmoteRainTimer) clearInterval(chatEmoteRainTimer);
+  chatEmoteRainTimer = null;
+}
+function spawnChatFallingEmote(){
+  const panel = $('#layer4 .panel');
+  if(!panel) return;
+  const src = CONFIG.emotes[Math.floor(Math.random()*CONFIG.emotes.length)];
+  const wrap = document.createElement('div');
+  wrap.className = 'chat-falling-emote';
+  wrap.style.setProperty('--fxLeft', `${20 + Math.random()*(panel.clientWidth - 120)}px`);
+  wrap.style.setProperty('--fxDur', `${4.8 + Math.random()*2.8}s`);
+  wrap.style.setProperty('--fxRot', `${-18 + Math.random()*36}deg`);
+  const img = document.createElement('img');
+  img.src = src;
+  wrap.appendChild(img);
+  panel.appendChild(wrap);
+  setTimeout(()=>wrap.remove(), 8000);
+}
+
+
+function typeLetter(){
+  if(typedFinal) return;
+  typedFinal=true;
+  const el=$('#letterText'), text=CONFIG.loveLetter;
+  el.textContent='';
+  let i=0;
+  const timer=setInterval(()=>{ el.textContent += text[i++] || ''; if(i>text.length){clearInterval(timer); burst(innerWidth/2,innerHeight*.28,160);} },22);
+}
+function finalFireworks(){ let c=0; const timer=setInterval(()=>{ burst(Math.random()*innerWidth, innerHeight*(.18+.45*Math.random()), 100); if(++c>6) clearInterval(timer); },760); }
+
+// canvas particles
+const canvas = $('#fx'), ctx = canvas.getContext('2d'); let particles=[];
+function resizeCanvas(){ canvas.width=Math.floor(innerWidth*devicePixelRatio); canvas.height=Math.floor(innerHeight*devicePixelRatio); ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+addEventListener('resize', resizeCanvas); resizeCanvas();
+function burst(x,y,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, speed=1.4+Math.random()*7;
+    particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-Math.random()*2.2,life:70+Math.random()*60,max:120,size:2.5+Math.random()*5.4,rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.25,type:Math.random()>.36?'confetti':'heart',color:`hsl(${Math.random()*360},95%,72%)`});
+  }
+}
+function drawHeartParticle(x,y,s,color,alpha,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(s/12,s/12); ctx.globalAlpha=alpha; ctx.fillStyle=color;
+  ctx.beginPath(); ctx.moveTo(0,3); ctx.bezierCurveTo(0,-4,-9,-4,-9,3); ctx.bezierCurveTo(-9,9,-2,12,0,16); ctx.bezierCurveTo(2,12,9,9,9,3); ctx.bezierCurveTo(9,-4,0,-4,0,3); ctx.fill(); ctx.restore();
+}
+function fxLoop(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life-- > 0);
+  for(const p of particles){
+    p.vy += .065; p.vx *= .994; p.x += p.vx; p.y += p.vy; p.rot += p.vr; const alpha=Math.max(p.life/p.max,0);
+    if(p.type==='heart') drawHeartParticle(p.x,p.y,p.size*1.7,p.color,alpha,p.rot);
+    else{ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=alpha; ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size*2.2,p.size); ctx.restore();}
+  }
+  requestAnimationFrame(fxLoop);
+}
+fxLoop();
+
+// music
+let audioCtx=null, musicOn=false, musicTimer=null;
+$('#musicBtn').addEventListener('click', toggleMusic);
+function playTone(freq=523,duration=.12,type='sine',gain=.035){
+  try{ audioCtx=audioCtx || new (window.AudioContext||window.webkitAudioContext)(); const osc=audioCtx.createOscillator(); const g=audioCtx.createGain(); osc.type=type; osc.frequency.value=freq; g.gain.value=gain; osc.connect(g); g.connect(audioCtx.destination); osc.start(); g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration); osc.stop(audioCtx.currentTime+duration); }catch(e){}
+}
+function playToneSequence(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,.16,'triangle',.04),i*130));}
+function toggleMusic(){
+  musicOn=!musicOn; $('#musicBtn').textContent=musicOn?'♫':'♪';
+  if(musicOn){ const notes=[523,659,784,659,698,880,784,659]; let i=0; musicTimer=setInterval(()=>playTone(notes[i++%notes.length],.22,'sine',.018),360); }
+  else clearInterval(musicTimer);
+}
+</script>
+</body>
+</html>
